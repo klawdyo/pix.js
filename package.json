@@ -3,11 +3,10 @@
   "description": "pix.js - Pix com br code definido pelo Banco Central do Brasil - Pix copia e cola e qr code da imagem",
   "version": "0.9.0",
   "scripts": {
-    "test": "yarn build && cls && node tests | tap-spec",
+    "test": "vitest run",
     "build": "babel src --source-maps -d dist",
     "lint": "eslint src/** --ignore-path .gitignore .",
-    "lint:fix": "eslint src/** --ignore-path .gitignore . --fix",
-    "prepublish": "yarn build"
+    "lint:fix": "eslint src/** --ignore-path .gitignore . --fix"
   },
   "eslintConfig": {
     "extends": "airbnb"
@@ -27,8 +26,7 @@
     "eslint-config-airbnb-base": "^14.2.1",
     "eslint-plugin-import": "^2.24.1",
     "regenerator-runtime": "^0.13.9",
-    "tap-spec": "^2.2.2",
-    "tape": "^4.13.0"
+    "vitest": "^5.1.2"
   },
   "main": "index.js",
   "author": "Cláudio Medeiros",
