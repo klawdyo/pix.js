@@ -1,0 +1,29 @@
+{
+  // Configuração do TypeScript: usado para checar os tipos (o build é do tsdown)
+  "compilerOptions": {
+    // Versão do JavaScript de saída e das APIs disponíveis
+    "target": "ES2022",
+    // DOM é incluído por causa do TextEncoder
+    "lib": ["ES2022", "DOM"],
+    // Resolução de módulos igual à de um empacotador
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    // Tipos do Node, usados pelos testes
+    "types": ["node"],
+    // Checagens mais rigorosas
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    // Cada arquivo pode ser compilado isoladamente
+    "isolatedModules": true,
+    "isolatedDeclarations": true,
+    "declaration": true,
+    "verbatimModuleSyntax": true,
+    // Apenas checa os tipos, sem gerar arquivos
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  // Arquivos checados
+  "include": ["src", "tests"]
+}
