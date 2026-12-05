@@ -15,23 +15,23 @@ const sign = (body: string): string => `${body}6304${checksum(`${body}6304`)}`;
 /** Corpo do exemplo oficial, sem o campo do CRC */
 const BODY = OFFICIAL.slice(0, -8);
 
-describe('Pix.validate', () => {
+describe('validate', () => {
   it('aceita o exemplo oficial do Banco Central', () => {
-    expect(Pix.validate(OFFICIAL)).toBe(true);
+    expect(new Pix(OFFICIAL).validate()).toBe(true);
   });
 
   it.each(Object.values(payloads).flat())('aceita o código de referência: $title', ({ expected }) => {
-    expect(Pix.validate(expected)).toBe(true);
+    expect(new Pix(expected).validate()).toBe(true);
   });
 
   it('aceita o CRC em letras minúsculas', () => {
-    expect(Pix.validate(`${BODY}63041d3d`)).toBe(true);
+    expect(new Pix(`${BODY}63041d3d`).validate()).toBe(true);
   });
 
   it('aceita um Pix dinâmico, que tem URL no lugar da chave', () => {
     const dynamic = sign('00020126360014br.gov.bcb.pix2514exemplo.com/qr5204000053039865802BR5904Jose6004Assu');
 
-    expect(Pix.validate(dynamic)).toBe(true);
+    expect(new Pix(dynamic).validate()).toBe(true);
   });
 
   it.each([
@@ -53,7 +53,7 @@ describe('Pix.validate', () => {
     ['campo adicional mal formado', sign(BODY.replace('62070503***', '62070509***'))],
     ['campo repetido', sign(`${BODY}5802BR`)],
   ])('rejeita %s', (_title, code) => {
-    expect(Pix.validate(code)).toBe(false);
+    expect(new Pix(code).validate()).toBe(false);
   });
 });
 
