@@ -1,3 +1,4 @@
+# Dependências instaladas
 node_modules
-/lib/pixold*
-docs.md
+# Arquivos gerados pelo build
+dist

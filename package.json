@@ -1,39 +1,32 @@
 {
   "name": "@klawdyo/pix.js",
-  "description": "pix.js - Pix com br code definido pelo Banco Central do Brasil - Pix copia e cola e qr code da imagem",
-  "version": "0.9.0",
+  "version": "1.0.0",
+  "description": "pix.js - Pix com br code definido pelo Banco Central do Brasil - geração e validação do Pix copia e cola",
+  "type": "module",
+  "exports": {
+    ".": "./dist/pix.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/pix.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
-    "test": "yarn build && cls && node tests | tap-spec",
-    "build": "babel src --source-maps -d dist",
-    "lint": "eslint src/** --ignore-path .gitignore .",
-    "lint:fix": "eslint src/** --ignore-path .gitignore . --fix",
-    "prepublish": "yarn build"
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "example": "npm run build && node examples/pix.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "eslintConfig": {
-    "extends": "airbnb"
-  },
-  "dependencies": {
-    "@babel/runtime": "^7.15.3",
-    "qrcode": "^1.4.4"
-  },
-  "devDependencies": {
-    "@babel/cli": "^7.14.8",
-    "@babel/core": "^7.15.0",
-    "@babel/plugin-transform-runtime": "^7.15.0",
-    "@babel/preset-env": "^7.15.0",
-    "babel-preset-minify": "^0.5.1",
-    "core-js": "^3.16.2",
-    "eslint": "^7.32.0",
-    "eslint-config-airbnb-base": "^14.2.1",
-    "eslint-plugin-import": "^2.24.1",
-    "regenerator-runtime": "^0.13.9",
-    "tap-spec": "^2.2.2",
-    "tape": "^4.13.0"
-  },
-  "main": "index.js",
   "author": "Cláudio Medeiros",
+  "license": "MIT",
   "repository": {
-    "url": "https://github.com/klawdyo/pix.js"
+    "type": "git",
+    "url": "git+https://github.com/klawdyo/pix.js.git"
   },
   "bugs": {
     "url": "https://github.com/klawdyo/pix.js/issues"
@@ -46,10 +39,16 @@
     "banco central",
     "brasil",
     "brazil",
-    "qrcode",
-    "qr code",
+    "br code",
     "copia e cola"
   ],
-  "license": "MIT",
-  "private": false
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
 }
