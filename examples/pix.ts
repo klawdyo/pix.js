@@ -3,7 +3,7 @@
  */
 
 // Importa a própria biblioteca pelo nome, usando o que foi gerado em dist
-import { Pix } from '@klawdyo/pix.js';
+import { Key, Pix } from '@klawdyo/pix.js';
 
 // Um exemplo de chave de cada tipo
 const keys = {
@@ -33,6 +33,10 @@ const pix = new Pix({
 const code = pix.code();
 
 // Mostra o tipo da chave, o código e o resultado da validação
-console.log('Tipo da chave:', Pix.type(key));
+console.log('Chave:', Key.parse(key));
 console.log(code);
-console.log('Válido:', Pix.validate(code));
+console.log('Válido:', new Pix(code).validate());
+// Decodifica o código recebido em campos
+console.log(new Pix(code).parse());
+
+// TESTES

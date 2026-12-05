@@ -1,6 +1,6 @@
 # pix.js
 
-Biblioteca para **gerar** e **validar** o Pix copia e cola (linha digitável).
+Biblioteca para **gerar**, **ler** e **validar** o Pix copia e cola (linha digitável).
 
 - Escrita em TypeScript, com os tipos incluídos
 - Sem dependências
@@ -76,40 +76,70 @@ try {
 
 A chave e a descrição ficam no mesmo campo do código, limitado a 99 caracteres. Com uma chave longa (um e-mail grande, por exemplo), reduza ou remova a descrição.
 
-## Validação
+## Ler e validar
 
-`Pix.validate(code)` confere o formato dos campos, os campos obrigatórios e o CRC de uma linha digitável. Ela não consulta o banco, ou seja, não garante que a chave exista.
+O construtor aceita os dados da cobrança ou uma linha digitável pronta. A classe tem três métodos:
+
+| Método       | Com dados da cobrança      | Com uma linha digitável                    |
+| ------------ | -------------------------- | ------------------------------------------ |
+| `code()`     | Gera a linha digitável     | Devolve o texto recebido, sem conferir     |
+| `parse()`    | Gera e decodifica          | Decodifica                                 |
+| `validate()` | `false` se houver erro     | `true` ou `false`                          |
+
+### parse
+
+Devolve cada campo separado, como está escrito no código. Quando o código é inválido, lança um `Error` com o motivo.
 
 ```ts
-Pix.validate(code); // -> true
-Pix.validate('texto qualquer'); // -> false
+new Pix(code).parse();
+// {
+//   format: '01',
+//   account: { gui: 'BR.GOV.BCB.PIX', key: '+5584996964567', description: 'Manutencao Mensal' },
+//   category: '0000',
+//   currency: '986',
+//   amount: '12.69',
+//   country: 'BR',
+//   name: 'Jose Claudio Medeiros de',
+//   city: 'Assu/RN',
+//   zipcode: '59650000',
+//   additional: { txId: '1X2Azzzzzzzz3', system: { gui: 'BR.GOV.BCB.BRCODE', version: '1.0.0' } },
+//   crc: '11D5'
+// }
 ```
+
+Os campos que não são conhecidos pela biblioteca precisam estar bem formados, mas não aparecem no resultado.
+
+### validate
+
+Confere:
+
+- o tamanho declarado de cada campo, em todos os níveis (o tamanho de um campo com filhos precisa ser exatamente o dos filhos);
+- os campos obrigatórios e os valores fixos;
+- a chave (Pix estático) ou a URL (Pix dinâmico);
+- o CRC.
+
+```ts
+new Pix(code).validate(); // -> true
+new Pix('texto qualquer').validate(); // -> false
+```
+
+A validação não consulta o banco, ou seja, não garante que a chave exista.
 
 ## Chaves
 
-### Pix.type
-
-Retorna o tipo da chave: `cpf`, `cnpj`, `email`, `phone`, `random`, ou `undefined` quando o formato não é reconhecido.
+`Key.parse(chave)` devolve a chave limpa (`value`) e o tipo (`type`): `cpf`, `cnpj`, `email`, `phone`, `random`, ou `undefined` quando o formato não é reconhecido. A limpeza já é aplicada na geração do código.
 
 ```ts
-Pix.type('170.803.140-54'); // -> 'cpf'
-Pix.type('38.262.543/0001-50'); // -> 'cnpj'
-Pix.type('klawdyo@gmail.com'); // -> 'email'
-Pix.type('+55 (84) 9 9696-4567'); // -> 'phone'
-Pix.type('3066362f-020c-4b46-9c1b-4ee3cf8a1bcc'); // -> 'random'
+import { Key } from '@klawdyo/pix.js';
+
+Key.parse('170.803.140-54'); // -> { value: '17080314054', type: 'cpf' }
+Key.parse('38.262.543/0001-50'); // -> { value: '38262543000150', type: 'cnpj' }
+Key.parse('klawdyo@gmail.com'); // -> { value: 'klawdyo@gmail.com', type: 'email' }
+Key.parse('+55 (84) 9 9696-4567'); // -> { value: '+5584996964567', type: 'phone' }
+Key.parse('abc'); // -> { value: 'abc', type: undefined }
 ```
 
 A identificação usa somente o formato: os dígitos verificadores do CPF e do CNPJ não são conferidos. O telefone precisa começar com `+`, senão 11 dígitos são tratados como CPF.
-
-### Pix.clean
-
-Remove a formatação de CPF, CNPJ e telefone. Já é aplicada automaticamente em `code()`.
-
-```ts
-Pix.clean('170.803.140-54'); // -> '17080314054'
-Pix.clean('38.262.543/0001-50'); // -> '38262543000150'
-Pix.clean('+55 (84) 9 9696-4567'); // -> '+5584996964567'
-```
 
 ## QR Code
 
@@ -141,7 +171,7 @@ Os resultados em `tests/fixtures/payloads.ts` foram gerados pela versão 0.9.0 e
 
 - **1.0.0** (incompatível com as versões anteriores):
   - Reescrita em TypeScript, com build pelo tsdown e somente módulos ES
-  - Nova API: `new Pix(data).code()`, `Pix.validate()`, `Pix.type()` e `Pix.clean()`
+  - Nova API: `new Pix(data).code()`, `parse()`, `validate()` e `Key.parse()`
   - Erros agora são lançados como exceção, em vez de retornar `null`
   - Geração de QR code removida; a biblioteca não tem mais dependências
   - Corrigido: nome ou cidade ausentes gravavam o texto `null` no código
@@ -149,10 +179,6 @@ Os resultados em `tests/fixtures/payloads.ts` foram gerados pela versão 0.9.0 e
   - Corrigido: campos com mais de 99 caracteres geravam um código corrompido
 - **0.9.0** (10/09/2021): adicionada `sanitizeKey()`
 - **0.8.0** (10/09/2021): adicionada `getKeyType()`
-
-## To Do
-
-- Função `parse()` para receber o copia e cola e retornar as partes e os seus valores
 
 ## Especificidades do txId
 
